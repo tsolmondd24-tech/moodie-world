@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import tempfile
 import time
 from datetime import date, datetime, timedelta, timezone
 from functools import wraps
@@ -101,14 +102,31 @@ def date_key(d):
     return d.isoformat()
 
 
+def writable_data_dir():
+    """Return a directory SQLite can write to.
+
+    Serverless platforms (Vercel) mount the project read-only, so fall back to
+    the OS temp directory instead of failing on import.
+    """
+    for candidate in (BASE_DIR / "instance", Path(tempfile.gettempdir()) / "moodie-world"):
+        try:
+            candidate.mkdir(parents=True, exist_ok=True)
+            probe = candidate / ".write-test"
+            probe.write_text("ok", encoding="utf-8")
+            probe.unlink()
+            return candidate
+        except OSError:
+            continue
+    raise RuntimeError("No writable directory available for the SQLite database.")
+
+
 def database_uri():
     raw = os.environ.get("DATABASE_URL", "").strip()
     if raw:
         if raw.startswith("postgres://"):
             raw = raw.replace("postgres://", "postgresql://", 1)
         return raw
-    (BASE_DIR / "instance").mkdir(exist_ok=True)
-    return "sqlite:///" + str(BASE_DIR / "instance" / "moodie.db")
+    return "sqlite:///" + str(writable_data_dir() / "moodie.db")
 
 
 class Config:
