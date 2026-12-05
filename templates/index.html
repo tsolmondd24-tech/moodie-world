@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}MOODIE WORLD — Сэтгэлээ бичих жижигхэн ертөнц{% endblock %}
+{% block body_class %}home-body{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Diary · Mood · AI · Virtual world</p>
+    <h1 class="hero-title">MOODIE<span>WORLD</span></h1>
+    <p class="hero-lead">
+      Өдрөө бич. Сэтгэлээ тэмдэглэ. AI найзтайгаа ярилц.
+      Өөрийн баатраа өсгөж, жижигхэн ертөнцөө тохижуул.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg game-btn" href="{{ url_for('game') }}">
+        GAME
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>
+      </a>
+      {% if current_user.is_authenticated %}
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('calendar_view') }}">Миний календарь</a>
+      {% else %}
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('register') }}">Бүртгүүлэх</a>
+        <a class="link-quiet" href="{{ url_for('login') }}">Нэвтрэх</a>
+      {% endif %}
+    </div>
+    <p class="hero-hint">
+      <span class="dot"></span>
+      GAME товч шууд diary бичих хуудсыг нээнэ.
+    </p>
+    <div class="hero-meta">
+      <div><strong>4</strong><span>theme</span></div>
+      <div><strong>9</strong><span>mood</span></div>
+      <div><strong>∞</strong><span>өдрийн тэмдэглэл</span></div>
+    </div>
+  </div>
+
+  <div class="hero-visual" aria-hidden="true">
+    <div class="hero-glow"></div>
+    <div class="hero-card hero-card-back">
+      <span class="hero-chip">LET IT OUT</span>
+      <p>Чиний сэтгэлээ хуваалцах жижигхэн аюулгүй орон зай.</p>
+      <div class="hero-typing"><i></i><i></i><i></i></div>
+    </div>
+    <div class="hero-card hero-card-main">
+      <div class="hero-card-head">
+        <span class="hero-date">11 · 29</span>
+        <span class="hero-dot"></span>
+      </div>
+      <p class="hero-question">Өнөөдөр чи ямар байна?</p>
+      <div class="hero-moods">
+        <span>😊</span><span>😌</span><span>🥰</span><span>😔</span><span>😴</span>
+      </div>
+      <div class="hero-lines"><i></i><i></i><i></i><i class="short"></i></div>
+      <div class="hero-card-foot">
+        <span class="hero-coin">✦ +20</span>
+        <span class="hero-saved">Хадгалсан</span>
+      </div>
+    </div>
+    <div class="hero-float hero-float-a">😌</div>
+    <div class="hero-float hero-float-b">🪴</div>
+    <div class="hero-float hero-float-c">✨</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="features-title">
+  <div class="section-head">
+    <p class="eyebrow">Нэг дор</p>
+    <h2 id="features-title">Өдрийн жижиг заншил</h2>
+    <p class="section-lead">Сэтгэлээ ойлгох, илэрхийлэх, хадгалах — тайван, энгийн интерфэйс.</p>
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card">
+      <span class="feature-icon">✎</span>
+      <h3>Diary</h3>
+      <p>Өдрийн тэмдэглэл, зураг, sticker. Огноогоор эргэн харж, засах боломжтой.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-icon">☾</span>
+      <h3>Mood Calendar</h3>
+      <p>Өдөр бүрийн mood-оо тэмдэглэж, долоо хоног, сарын статистикаа хар.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-icon">✧</span>
+      <h3>LET IT OUT</h3>
+      <p>Шүүмжлэлгүй AI ярилцагч. Сэтгэлээ хуваалцаж, амьсгалаа тааруул.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-icon">♡</span>
+      <h3>Баатар</h3>
+      <p>Theme бүрт өөрийн баатар. Үс, хувцас, аксессуараа соль.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-icon">⌂</span>
+      <h3>My Room</h3>
+      <p>Тавилга, чимэглэлээр өөрийн виртуал өрөөг тохижуул.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-icon">◎</span>
+      <h3>Зоос</h3>
+      <p>Mood, diary, дараалсан өдрүүдээр зоос цуглуулж, дэлгүүрээс худалдан аваарай.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section themes-showcase" aria-labelledby="themes-title">
+  <div class="section-head">
+    <p class="eyebrow">Theme</p>
+    <h2 id="themes-title">Дөрвөн ертөнц, нэг сайт</h2>
+    <p class="section-lead">
+      Theme солиход өнгө, баатар, хувцас, өрөө, дэлгүүр бүгд хамт өөрчлөгдөнө.
+      {% if not current_user.is_authenticated %}Сонголт тань бүртгүүлсний дараа хадгалагдана.{% endif %}
+    </p>
+  </div>
+  <div class="theme-grid">
+    {% for key in THEME_ORDER %}
+    {% set t = THEMES[key] %}
+    <article class="theme-card {{ 'is-active' if theme == key }}" data-theme-preview="{{ key }}" role="button" tabindex="0">
+      <div class="theme-swatch" style="--s1: {{ t.swatch[0] }}; --s2: {{ t.swatch[1] }}; --s3: {{ t.swatch[2] }}; --s4: {{ t.swatch[3] }}">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <h3>{{ t.label }}</h3>
+      <p>{{ t.tagline }}</p>
+      <span class="theme-preview-link">
+        {% if current_user.is_authenticated %}Тохиргоонд солих{% else %}Урьдчилан харах{% endif %}
+      </span>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section flow-section" aria-labelledby="flow-title">
+  <div class="flow-copy">
+    <p class="eyebrow">Хамгийн чухал урсгал</p>
+    <h2 id="flow-title">GAME → Diary</h2>
+    <p class="section-lead">
+      Нэвтэрсний дараа GAME товч шууд diary руу хөтөлнө. Diary хуудасны баруун дээд буланд
+      <strong>AVATAR</strong> болон <strong>LET IT OUT</strong> үргэлж харагдана.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('game') }}">GAME эхлүүлэх</a>
+  </div>
+  <ol class="flow-steps">
+    <li><span class="flow-num">01</span><div><h3>GAME</h3><p>Нүүрээс эхлэх</p></div></li>
+    <li><span class="flow-num">02</span><div><h3>Diary</h3><p>Mood сонгож, бичээд хадгал</p></div></li>
+    <li><span class="flow-num">03</span><div><h3>AVATAR</h3><p>Баатраа тохижуул</p></div></li>
+    <li><span class="flow-num">04</span><div><h3>LET IT OUT</h3><p>AI найзтайгаа ярилц</p></div></li>
+  </ol>
+</section>
+
+<section class="cta-band">
+  <div>
+    <h2>Өнөөдрийн мэдрэмжээс эхэлье.</h2>
+    <p>100 зоос бэлгээр эхэлж, эхний өдрөөсөө баатраа тохижуулаарай.</p>
+  </div>
+  <a class="btn btn-primary btn-lg" href="{{ url_for('game') }}">GAME</a>
+</section>
+{% endblock %}

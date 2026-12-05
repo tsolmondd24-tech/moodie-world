@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Нэвтрэх — MOODIE WORLD{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-art">
+    <span class="eyebrow light">MOODIE WORLD</span>
+    <h1>Буцаж тавтай морил.</h1>
+    <p>Өнөөдрийн мэдрэмж, өчигдрийн тэмдэглэл, чиний жижиг ертөнц чамайг хүлээж байна.</p>
+    <div class="auth-mood-row" aria-hidden="true">
+      <span>😊</span><span>😌</span><span>🥰</span><span>🌙</span>
+    </div>
+  </div>
+  <div class="auth-form-wrap">
+    <form method="post" class="auth-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <h2>Нэвтрэх</h2>
+      <p class="auth-sub">Имэйл эсвэл хэрэглэгчийн нэрээрээ нэвтэрнэ үү.</p>
+
+      <label class="field">
+        <span>Имэйл эсвэл нэр</span>
+        <input type="text" name="identity" autocomplete="username" required autofocus>
+      </label>
+      <label class="field">
+        <span>Нууц үг</span>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="remember" value="1">
+        <span>Намайг сана</span>
+      </label>
+
+      <button class="btn btn-primary btn-block" type="submit">Нэвтрэх</button>
+      <p class="auth-switch">Бүртгэл байхгүй юу? <a href="{{ url_for('register') }}">Бүртгүүлэх</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

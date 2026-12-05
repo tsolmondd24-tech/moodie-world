@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Mood Calendar — MOODIE WORLD{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">{% endblock %}
+
+{% block content %}
+<div class="calendar-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Mood tracking</p>
+      <h1>Миний mood calendar</h1>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('diary') }}">Өнөөдрийн diary →</a>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-label">Дараалал</span>
+      <strong>{{ streak }}</strong><small>өдөр</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Mood тэмдэглэсэн</span>
+      <strong>{{ mood_days }}</strong><small>/ {{ total_days }} өдөр</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Diary</span>
+      <strong>{{ entry_count }}</strong><small>энэ сард</small>
+    </div>
+    <div class="stat-card accent">
+      <span class="stat-label">Гол mood</span>
+      <strong class="stat-emoji">{{ best_mood.emoji if best_mood else '·' }}</strong>
+      <small>{{ best_mood.label if best_mood else 'Мэдээлэл байхгүй' }}</small>
+    </div>
+  </div>
+
+  <div class="calendar-layout">
+    <section class="card calendar-card">
+      <div class="calendar-head">
+        <a class="icon-btn subtle" href="{{ url_for('calendar_view', month=prev_month) }}" aria-label="Өмнөх сар">←</a>
+        <div class="calendar-title">
+          <h2>{{ month_label }}</h2>
+          {% if not is_current_month %}
+          <a class="small-link" href="{{ url_for('calendar_view') }}">Энэ сар</a>
+          {% endif %}
+        </div>
+        <a class="icon-btn subtle" href="{{ url_for('calendar_view', month=next_month) }}" aria-label="Дараагийн сар">→</a>
+      </div>
+
+      <div class="calendar-weekdays" aria-hidden="true">
+        {% for w in weekdays %}<span>{{ w }}</span>{% endfor %}
+      </div>
+      <div class="calendar-grid">
+        {% for week in weeks %}
+          {% for d in week %}
+            {% if d.in_month and not d.is_future %}
+            <a class="cal-day {{ 'is-today' if d.is_today }} {{ 'has-entry' if d.entry }}"
+               href="{{ url_for('diary', date=d.date.isoformat()) }}"
+               aria-label="{{ d.date|mn_date_long }}{% if d.mood %}, {{ MOOD_MAP[d.mood].label }}{% endif %}">
+              <span class="cal-num">{{ d.date.day }}</span>
+              {% if d.mood %}<span class="cal-mood">{{ MOOD_MAP[d.mood].emoji }}</span>{% endif %}
+              {% if d.entry %}<span class="cal-dot" aria-hidden="true"></span>{% endif %}
+            </a>
+            {% else %}
+            <span class="cal-day is-muted {{ 'is-outside' if not d.in_month }}">
+              <span class="cal-num">{{ d.date.day }}</span>
+              {% if d.mood %}<span class="cal-mood">{{ MOOD_MAP[d.mood].emoji }}</span>{% endif %}
+            </span>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+      <div class="calendar-legend">
+        <span><i class="legend-dot"></i> Diary бичсэн</span>
+        <span>Emoji = тухайн өдрийн mood</span>
+        <a class="small-link" href="{{ url_for('diary') }}">Mood сонгох</a>
+      </div>
+    </section>
+
+    <aside class="calendar-aside">
+      <section class="card week-card">
+        <span class="block-label">Сүүлийн 7 хоног</span>
+        <div class="week-strip">
+          {% for d in week_days %}
+          <a class="week-day {{ 'is-today' if d.is_today }}" href="{{ url_for('diary', date=d.date.isoformat()) }}">
+            <span class="week-name">{{ d.short }}</span>
+            <span class="week-emoji">{{ MOOD_MAP[d.mood].emoji if d.mood else '·' }}</span>
+            <span class="week-num">{{ d.date.day }}</span>
+            <span class="week-written {{ 'on' if d.written }}"></span>
+          </a>
+          {% endfor %}
+        </div>
+        <p class="week-note">
+          {{ week_days|selectattr('written')|list|length }} өдөр diary бичсэн ·
+          {{ week_days|selectattr('mood')|list|length }} өдөр mood тэмдэглэсэн
+        </p>
+      </section>
+
+      <section class="card distribution-card">
+        <span class="block-label">Mood distribution · {{ month_label }}</span>
+        {% if distribution %}
+        <ul class="distribution-list">
+          {% for d in distribution %}
+          <li>
+            <span class="dist-emoji">{{ d.emoji }}</span>
+            <span class="dist-label">{{ d.label }}</span>
+            <span class="dist-bar"><i style="width: {{ d.percent }}%; background: {{ d.color }}"></i></span>
+            <span class="dist-count">{{ d.count }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty-note">Энэ сард mood тэмдэглээгүй байна. Diary хуудаснаас mood сонгоорой.</p>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

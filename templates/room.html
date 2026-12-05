@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Room — MOODIE WORLD{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/room.css') }}">{% endblock %}
+
+{% block content %}
+<div class="room-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">My Room</p>
+      <h1>Миний өрөө</h1>
+      <p class="section-lead">{{ current_theme.label }} өрөө · Тавилгаа чирж байрлуулаад хадгалаарай.</p>
+    </div>
+    <div class="room-head-actions">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('shop', cat='furniture') }}">Тавилга худалдаж авах →</a>
+      <button class="btn btn-primary btn-sm" type="button" id="roomSave">Хадгалах</button>
+    </div>
+  </div>
+
+  <div class="room-layout">
+    <section class="card room-card">
+      <div class="room-stage" id="roomStage" aria-label="Виртуал өрөө"></div>
+      <div class="room-toolbar">
+        <span class="room-status" id="roomStatus" role="status">
+          {{ 'Хадгалсан өрөө' if saved else 'Эхлэх өрөө' }}
+        </span>
+        <span class="muted small">Чирж байрлуулна · Сонгоод устгана</span>
+      </div>
+    </section>
+
+    <aside class="card room-palette">
+      <div class="palette-head">
+        <span class="block-label">Миний тавилга, чимэглэл</span>
+        <span class="palette-count">{{ available|length }}</span>
+      </div>
+      <div class="room-items" id="roomItems"></div>
+      {% if not available %}
+      <p class="empty-note">Эзэмшсэн тавилга байхгүй. <a href="{{ url_for('shop', cat='furniture') }}">Дэлгүүрээс</a> авна уу.</p>
+      {% endif %}
+      <div class="palette-actions" id="paletteActions" hidden>
+        <button class="btn btn-ghost btn-sm" type="button" id="removeSelected">Сонгосныг хасах</button>
+      </div>
+      <p class="customizer-note">
+        <span aria-hidden="true">✦</span>
+        Өрөө theme бүрт тусад нь хадгалагдана.
+      </p>
+    </aside>
+  </div>
+</div>
+
+<script type="application/json" id="room-data">{{ {
+  "theme": theme,
+  "room": room_theme,
+  "placements": placements,
+  "items": available
+}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/room.js') }}"></script>{% endblock %}

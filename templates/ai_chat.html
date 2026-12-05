@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}LET IT OUT — MOODIE WORLD{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">{% endblock %}
+
+{% block content %}
+<div class="chat-page" id="chatApp" data-ai-ready="{{ '1' if ai_ready else '0' }}">
+  <div class="page-head chat-head">
+    <div>
+      <p class="eyebrow">AI companion</p>
+      <h1>LET IT OUT</h1>
+      <p class="section-lead">Чиний сэтгэлээ хуваалцах жижигхэн аюулгүй орон зай.</p>
+    </div>
+    <div class="chat-actions">
+      <button class="btn btn-ghost btn-sm" type="button" id="chatSave">Diary руу хадгалах</button>
+      <button class="btn btn-ghost btn-sm danger-text" type="button" id="chatClear">Чат цэвэрлэх</button>
+    </div>
+  </div>
+
+  {% if not ai_ready %}
+  <div class="notice">
+    <span aria-hidden="true">✧</span>
+    AI API холболт одоогоор тохируулаагүй байна. Сервер дээр <code>OPENAI_API_KEY</code> тохируулсны дараа
+    бодит AI хариулт идэвхжинэ. Одоогоор тайвшруулах богино хариулт өгнө.
+  </div>
+  {% endif %}
+
+  <div class="chat-shell">
+    <section class="card chat-card" aria-label="Чат">
+      <div class="chat-messages" id="chatMessages" aria-live="polite">
+        {% if not messages %}
+        <div class="chat-empty" id="chatEmpty">
+          <div class="chat-empty-mark" aria-hidden="true">✧</div>
+          <h2>Энд юу ч байж болно.</h2>
+          <p>Уур, стресс, гуниг, ганцаардал, сургууль, найзууд — би сонсож байна. Шүүмжлэхгүй.</p>
+        </div>
+        {% endif %}
+        {% for m in messages %}
+        <div class="msg msg-{{ m.role }}" data-message-id="{{ m.id }}">
+          {% if m.role == 'assistant' %}<span class="msg-avatar" aria-hidden="true">✧</span>{% endif %}
+          <div class="msg-bubble">{{ m.content }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="chat-suggestions" id="chatSuggestions">
+        <button type="button" class="suggestion" data-prompt="Өнөөдөр би их ядарсан байна.">Ядарсан байна</button>
+        <button type="button" class="suggestion" data-prompt="Стресс ихтэй, толгойгоо санаа зовнилоор дүүрсэн байна.">Стресс</button>
+        <button type="button" class="suggestion" data-prompt="Найзтайгаа муудалцсан, гунигтай байна.">Найз нөхөд</button>
+        <button type="button" class="suggestion" data-prompt="Надад амьсгалын дасгал хийхэд туслаач.">Амьсгалын дасгал</button>
+      </div>
+
+      <form class="chat-composer" id="chatForm">
+        <label class="sr-only" for="chatInput">Мессеж</label>
+        <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Сэтгэлээ энд бичээрэй..."></textarea>
+        <button class="btn btn-primary chat-send" type="submit" id="chatSend" aria-label="Илгээх">
+          <span>Илгээх</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h12M11 5.5 15.5 10 11 14.5"/></svg>
+        </button>
+      </form>
+      <p class="chat-disclaimer">
+        LET IT OUT нь мэргэжлийн сэтгэл зүйн тусламж, оношлогоог орлохгүй. Хүнд хэцүү үед 103 эсвэл мэргэжлийн
+        тусламжтай холбогдоорой.
+      </p>
+    </section>
+  </div>
+</div>
+
+<script type="application/json" id="chat-data">{{ {
+  "aiReady": ai_ready,
+  "count": messages|length
+}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — MOODIE WORLD{% endblock %}
+{% block content %}
+<section class="empty-state">
+  <span class="empty-emoji">☁️</span>
+  <p class="eyebrow">Алдаа {{ code }}</p>
+  <h1>{{ message }}</h1>
+  <p>Буцаж нүүр хуудас руу орно уу.</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Нүүр хуудас</a>
+</section>
+{% endblock %}

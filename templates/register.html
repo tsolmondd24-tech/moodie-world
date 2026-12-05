@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Бүртгүүлэх — MOODIE WORLD{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-art">
+    <span class="eyebrow light">MOODIE WORLD</span>
+    <h1>Жижиг ертөнцөө эхлүүл.</h1>
+    <p>Diary, mood calendar, AI найз, баатар, өрөө — бүгд нэг бүртгэлд. Эхлэхэд 100 зоос бэлэглэнэ.</p>
+    <div class="auth-mood-row" aria-hidden="true">
+      <span>🌿</span><span>✨</span><span>🪴</span><span>☕️</span>
+    </div>
+  </div>
+  <div class="auth-form-wrap">
+    <form method="post" class="auth-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>Бүртгүүлэх</h2>
+      <p class="auth-sub">Мэдээлэл тань зөвхөн танд харагдана.</p>
+
+      <label class="field">
+        <span>Хэрэглэгчийн нэр</span>
+        <input type="text" name="username" value="{{ username }}" minlength="3" maxlength="30" autocomplete="nickname" required autofocus>
+      </label>
+      <label class="field">
+        <span>Имэйл</span>
+        <input type="email" name="email" value="{{ email }}" autocomplete="email" required>
+      </label>
+      <label class="field">
+        <span>Нууц үг</span>
+        <input type="password" name="password" minlength="8" autocomplete="new-password" required>
+        <small>Хамгийн багадаа 8 тэмдэгт.</small>
+      </label>
+      <label class="field">
+        <span>Нууц үг давтах</span>
+        <input type="password" name="confirm" minlength="8" autocomplete="new-password" required>
+      </label>
+
+      <button class="btn btn-primary btn-block" type="submit">Бүртгэл үүсгэх</button>
+      <p class="auth-switch">Бүртгэлтэй юу? <a href="{{ url_for('login') }}">Нэвтрэх</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

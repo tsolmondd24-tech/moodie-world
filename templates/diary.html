@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Diary — MOODIE WORLD{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/diary.css') }}">{% endblock %}
+
+{% block content %}
+{% set selected_mood = entry.mood if entry and entry.mood else (mood_log.mood if mood_log else '') %}
+<div class="diary-app" id="diaryApp"
+     data-date="{{ entry_date.isoformat() }}"
+     data-today="{{ today.isoformat() }}"
+     data-has-entry="{{ '1' if entry else '0' }}"
+     data-entry-id="{{ entry.id if entry else '' }}"
+     data-private="{{ '1' if current_user.private_mode else '0' }}">
+
+  <div class="page-head diary-head">
+    <div class="diary-head-copy">
+      <p class="eyebrow">{{ entry_date|mn_date_long }}</p>
+      <h1>Өнөөдөр чи ямар байна?</h1>
+    </div>
+    <div class="diary-quick-actions">
+      <a class="btn btn-ghost btn-pill" href="{{ url_for('avatar') }}">
+        <span class="btn-emoji" aria-hidden="true">♡</span> AVATAR
+      </a>
+      <a class="btn btn-primary btn-pill" href="{{ url_for('chat') }}">
+        <span class="btn-emoji" aria-hidden="true">✧</span> LET IT OUT
+      </a>
+    </div>
+  </div>
+
+  <div class="diary-datebar">
+    <button type="button" class="icon-btn subtle" id="prevDay" aria-label="Өмнөх өдөр">←</button>
+    <label class="date-input">
+      <input type="date" id="datePicker" value="{{ entry_date.isoformat() }}" max="{{ today.isoformat() }}" aria-label="Огноо сонгох">
+    </label>
+    <button type="button" class="icon-btn subtle" id="nextDay" aria-label="Дараагийн өдөр" {{ 'disabled' if entry_date >= today }}>→</button>
+    {% if entry_date != today %}
+      <a class="pill-link" href="{{ url_for('diary') }}">Өнөөдөр рүү</a>
+    {% else %}
+      <span class="pill-link is-static">Өнөөдөр</span>
+    {% endif %}
+    <span class="streak-pill" title="Дараалсан diary өдрүүд">
+      <span aria-hidden="true">✦</span> {{ streak }} өдрийн дараалал
+    </span>
+  </div>
+
+  <div class="diary-grid">
+    <form class="card diary-editor" id="diaryForm" novalidate>
+      <input type="hidden" name="date" value="{{ entry_date.isoformat() }}">
+      <input type="hidden" name="stickers" id="stickersField" value='{{ (entry.stickers if entry else [])|tojson }}'>
+      <input type="hidden" name="remove_image" id="removeImageField" value="0">
+
+      <div class="mood-block">
+        <div class="mood-head">
+          <span class="block-label">Mood</span>
+          <span class="mood-hint">Сонгоход +5 зоос</span>
+        </div>
+        <div class="mood-grid" id="moodGrid" role="radiogroup" aria-label="Mood сонгох">
+          {% for m in MOODS %}
+          <button type="button"
+                  class="mood-chip {{ 'is-selected' if selected_mood == m.key }}"
+                  data-mood="{{ m.key }}"
+                  aria-pressed="{{ 'true' if selected_mood == m.key else 'false' }}"
+                  style="--mood-color: {{ m.color }}">
+            <span class="mood-emoji">{{ m.emoji }}</span>
+            <span class="mood-label">{{ m.label }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <label class="sr-only" for="diaryTitle">Гарчиг</label>
+        <input class="diary-title" type="text" id="diaryTitle" name="title" maxlength="160"
+               placeholder="Гарчиг..." value="{{ entry.title if entry else '' }}">
+
+        <label class="sr-only" for="diaryBody">Diary бичвэр</label>
+        <textarea id="diaryBody" name="body" maxlength="20000"
+                  placeholder="Өнөөдрийн мэдрэмжээ энд бичээрэй. Ямар ч бодол зөв.">{{ entry.body if entry else '' }}</textarea>
+        <div class="editor-meta"><span id="charCount">0</span> тэмдэгт</div>
+      </div>
+
+      <div class="editor-tools">
+        <button type="button" class="tool-btn" id="stickerToggle" aria-expanded="false">
+          <span aria-hidden="true">☺</span> Sticker
+        </button>
+        <button type="button" class="tool-btn" id="imageButton">
+          <span aria-hidden="true">▣</span> Зураг
+        </button>
+        <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        <span class="tool-note">JPG, PNG, WEBP · 5MB хүртэл</span>
+      </div>
+
+      <div class="sticker-tray" id="stickerTray" hidden>
+        <div class="sticker-tray-head">
+          <span class="block-label">Sticker</span>
+          <span class="muted small">Дарж нэмнэ, дахин дарж хасна</span>
+        </div>
+        <div class="sticker-grid">
+          {% for s in STICKERS %}
+          <button type="button" class="sticker-btn" data-sticker="{{ s }}" aria-label="Sticker {{ s }}">{{ s }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="sticker-selected" id="stickerSelected" aria-live="polite"></div>
+
+      <div class="image-preview" id="imagePreview" {% if not (entry and entry.image) %}hidden{% endif %}>
+        <img id="imagePreviewImg" alt="Diary-д хавсаргах зураг"{% if entry and entry.image %} src="{{ url_for('media', entry_id=entry.id) }}"{% endif %}>
+        <button type="button" class="image-remove" id="removeImage" aria-label="Зургийг хасах"{% if not (entry and entry.image) %} hidden{% endif %}>×</button>
+        <span class="image-badge" id="imageBadge">Хавсаргасан</span>
+      </div>
+
+      <div class="editor-foot">
+        <div class="reward-hint">
+          <span class="coin-chip">✦ +20</span>
+          <span>Diary хадгалахад</span>
+        </div>
+        <span class="editor-status" id="editorStatus" role="status"></span>
+        {% if entry %}
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="deleteEntry">Устгах</button>
+        {% endif %}
+        <button type="submit" class="btn btn-primary" id="saveButton">
+          <span class="btn-label">Хадгалах</span>
+        </button>
+      </div>
+    </form>
+
+    <aside class="diary-aside">
+      <section class="card coin-card">
+        <div class="coin-card-head">
+          <span class="block-label">Миний зоос</span>
+          <span class="coin-mark" aria-hidden="true">✦</span>
+        </div>
+        <strong class="coin-total" id="asideCoins">{{ coins|coins }}</strong>
+        <p class="coin-caption">{{ streak }} өдрийн дараалал · Mood +5 · Diary +20</p>
+        {% if transactions %}
+        <ul class="coin-history">
+          {% for t in transactions %}
+          <li>
+            <span class="history-reason">{{ t.reason }}</span>
+            <span class="history-amount {{ 'is-plus' if t.amount > 0 else 'is-minus' }}">{{ '+' if t.amount > 0 }}{{ t.amount }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </section>
+
+      <section class="card recent-card">
+        <div class="recent-head">
+          <span class="block-label">Өмнөх diary</span>
+          <a class="small-link" href="{{ url_for('calendar_view') }}">Календарь →</a>
+        </div>
+        <form class="search-row" id="searchForm" role="search">
+          <input type="search" id="diarySearch" placeholder="Diary-гаас хайх..." aria-label="Diary хайх">
+          <button class="icon-btn subtle" type="submit" aria-label="Хайх">⌕</button>
+        </form>
+        <div class="recent-list" id="recentList">
+          {% for d in recent %}
+          <a class="recent-item {{ 'is-private' if current_user.private_mode }}" href="{{ url_for('diary', date=d.entry_date.isoformat()) }}">
+            <span class="recent-day">{{ d.entry_date.day }}<small>{{ d.entry_date.month }} сар</small></span>
+            <span class="recent-main">
+              <strong>{{ '•••' if current_user.private_mode else (d.title or 'Гарчиггүй') }}</strong>
+              <small>
+                {% if d.mood %}{{ MOOD_MAP[d.mood].emoji }} {{ MOOD_MAP[d.mood].label }}{% else %}Moodгүй{% endif %}
+                {% if not current_user.private_mode %} · {{ (d.body or '')|truncate(38, true, '…') }}{% endif %}
+              </small>
+            </span>
+          </a>
+          {% else %}
+          <p class="empty-note">Одоогоор diary байхгүй. Эхнийхийг бичээрэй.</p>
+          {% endfor %}
+        </div>
+        <div class="recent-list" id="searchResults" hidden></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script type="application/json" id="diary-data">{{ {
+  "date": entry_date.isoformat(),
+  "today": today.isoformat(),
+  "hasImage": entry is not none and entry.image is not none,
+  "entryId": entry.id if entry else none,
+  "hasEntry": entry is not none,
+  "moods": MOODS
+}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/diary.js') }}"></script>{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Дэлгүүр — MOODIE WORLD{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">{% endblock %}
+
+{% block content %}
+<div class="shop-page">
+  <div class="page-head shop-head">
+    <div>
+      <p class="eyebrow">Shop</p>
+      <h1>Дэлгүүр</h1>
+      <p class="section-lead">{{ current_theme.label }} theme-ийн бараа. Theme солиход дэлгүүр ч хамт өөрчлөгдөнө.</p>
+    </div>
+    <div class="shop-balance">
+      <span class="block-label">Миний зоос</span>
+      <strong class="coin-total">{{ coins|coins }}</strong>
+      <span class="shop-owned">{{ owned_count }} / {{ total_count }} эзэмшсэн</span>
+    </div>
+  </div>
+
+  <nav class="shop-tabs" aria-label="Барааны ангилал">
+    <a class="shop-tab {{ 'is-active' if active_cat == 'all' }}" href="{{ url_for('shop') }}">Бүгд</a>
+    {% for key, label in SHOP_CATEGORIES %}
+    <a class="shop-tab {{ 'is-active' if active_cat == key }}" href="{{ url_for('shop', cat=key) }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="theme-note">
+    <span class="theme-note-swatches" aria-hidden="true">
+      {% for c in current_theme.swatch %}<i style="background: {{ c }}"></i>{% endfor %}
+    </span>
+    <span>{{ current_theme.label }} · {{ current_theme.tagline }}</span>
+    <a class="small-link" href="{{ url_for('settings') }}">Theme солих →</a>
+  </div>
+
+  <div class="shop-grid" id="shopGrid">
+    {% for item in items %}
+    <article class="shop-card {{ 'is-owned' if item.owned }}" data-shop-item="{{ item.id }}">
+      <div class="shop-thumb">
+        <div class="item-art" data-art-item="{{ item.id }}"></div>
+        {% if item.owned %}
+        <span class="owned-badge">Эзэмшсэн</span>
+        {% endif %}
+      </div>
+      <div class="shop-info">
+        <span class="shop-cat">{{ CATEGORY_LABELS.get(item.cat, item.cat) }}</span>
+        <h3>{{ item.name }}</h3>
+        <div class="shop-foot">
+          {% if item.owned %}
+            {% if item.cat in ('characters', 'clothes', 'hairstyles', 'hats', 'bags', 'accessories', 'shoes', 'eyes') %}
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('avatar') }}">Өмсөх</a>
+            {% else %}
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('room') }}">Өрөөнд</a>
+            {% endif %}
+          {% else %}
+            <span class="price"><span aria-hidden="true">✦</span> {{ item.price }}</span>
+            <button class="btn btn-primary btn-sm buy-btn" type="button"
+                    data-buy="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}">
+              Худалдан авах
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <p class="empty-note">Энэ ангилалд бараа байхгүй.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script type="application/json" id="shop-data">{{ {"items": items, "coins": coins}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/shop.js') }}"></script>
+{% endblock %}

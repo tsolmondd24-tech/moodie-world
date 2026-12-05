@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Миний баатар — MOODIE WORLD{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/avatar.css') }}">{% endblock %}
+
+{% block content %}
+<div class="avatar-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Character customization</p>
+      <h1>Миний баатар</h1>
+      <p class="section-lead">
+        Theme: <strong>{{ current_theme.label }}</strong> · Баатар, хувцас таны сонгосон theme-тэй хамт өөрчлөгдөнө.
+        <a class="small-link" href="{{ url_for('settings') }}">Theme солих →</a>
+      </p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('shop', cat='clothes') }}">Дэлгүүр →</a>
+  </div>
+
+  <div class="avatar-layout">
+    <section class="card avatar-stage-card">
+      <div class="avatar-stage" id="avatarStage" aria-live="polite">
+        <span class="stage-platform" aria-hidden="true"></span>
+      </div>
+      <div class="avatar-caption">
+        <span class="block-label">Одоогийн баатар</span>
+        <p id="avatarCaption">Элементүүдийг сонгоод хадгалаарай.</p>
+      </div>
+      <div class="avatar-savebar">
+        <span class="editor-status" id="avatarStatus" role="status"></span>
+        <button class="btn btn-primary" type="button" id="avatarSave">Хадгалах</button>
+      </div>
+    </section>
+
+    <section class="card avatar-customizer">
+      <div class="tabs" role="tablist" id="avatarTabs" aria-label="Ангилал">
+        {% for g in groups %}
+        <button class="tab {{ 'is-active' if loop.first }}" role="tab" type="button"
+                data-tab="{{ g.key }}" aria-selected="{{ 'true' if loop.first else 'false' }}">
+          {{ g.label }}
+        </button>
+        {% endfor %}
+      </div>
+      <div class="tab-panels" id="avatarPanels">
+        {% for g in groups %}
+        <div class="item-grid" data-panel="{{ g.key }}" {% if not loop.first %}hidden{% endif %}></div>
+        {% endfor %}
+      </div>
+      <p class="customizer-note">
+        <span aria-hidden="true">✦</span>
+        Зөвхөн эзэмшсэн зүйлсээ өмсөх боломжтой. Шинэ зүйл <a href="{{ url_for('shop') }}">дэлгүүрээс</a> авна.
+      </p>
+    </section>
+  </div>
+</div>
+
+<script type="application/json" id="avatar-page-data">{{ {
+  "config": config,
+  "groups": groups,
+  "theme": theme
+}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/avatar.js') }}"></script>{% endblock %}

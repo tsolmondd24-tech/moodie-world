@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Тохиргоо — MOODIE WORLD{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Settings</p>
+      <h1>Тохиргоо</h1>
+      <p class="section-lead">{{ current_user.username }} · {{ current_user.email }}</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('diary') }}">Diary руу →</a>
+  </div>
+
+  <section class="card settings-card">
+    <div class="settings-head">
+      <div>
+        <h2>Theme</h2>
+        <p class="muted">Theme солиход сайтын өнгө, товч, карт, баатар, хувцас, өрөө, дэлгүүр бүгд өөрчлөгдөнө.</p>
+      </div>
+      <span class="saved-chip" id="themeSaved" hidden>Хадгалсан ✓</span>
+    </div>
+    <div class="settings-theme-grid">
+      {% for key in THEME_ORDER %}
+      {% set t = THEMES[key] %}
+      <button type="button" class="settings-theme {{ 'is-active' if theme == key }}"
+              data-theme-set="{{ key }}" aria-pressed="{{ 'true' if theme == key else 'false' }}">
+        <span class="settings-theme-swatch" style="--s1: {{ t.swatch[0] }}; --s2: {{ t.swatch[1] }}; --s3: {{ t.swatch[2] }}; --s4: {{ t.swatch[3] }}">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="settings-theme-body">
+          <strong>{{ t.label }}</strong>
+          <small>{{ t.tagline }}</small>
+        </span>
+        <span class="settings-theme-check" aria-hidden="true">✓</span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="settings-grid">
+    <section class="card settings-card">
+      <h2>Профайл</h2>
+      <p class="muted">Нэр, имэйлээ шинэчилнэ үү.</p>
+      <form id="profileForm" class="stack-form">
+        <label class="field">
+          <span>Хэрэглэгчийн нэр</span>
+          <input type="text" name="username" value="{{ current_user.username }}" maxlength="30" required>
+        </label>
+        <label class="field">
+          <span>Имэйл</span>
+          <input type="email" name="email" value="{{ current_user.email }}" required>
+        </label>
+        <button class="btn btn-primary btn-sm" type="submit">Хадгалах</button>
+      </form>
+    </section>
+
+    <section class="card settings-card">
+      <h2>Нууц үг солих</h2>
+      <p class="muted">Хамгийн багадаа 8 тэмдэгт.</p>
+      <form id="passwordForm" class="stack-form">
+        <label class="field">
+          <span>Одоогийн нууц үг</span>
+          <input type="password" name="current" autocomplete="current-password" required>
+        </label>
+        <label class="field">
+          <span>Шинэ нууц үг</span>
+          <input type="password" name="new" minlength="8" autocomplete="new-password" required>
+        </label>
+        <button class="btn btn-primary btn-sm" type="submit">Солих</button>
+      </form>
+    </section>
+
+    <section class="card settings-card">
+      <h2>Нууцлал</h2>
+      <p class="muted">Diary болон чатны хувийн нууцын тохиргоо.</p>
+      <form id="privacyForm" class="stack-form">
+        <label class="switch-row">
+          <span class="switch-copy">
+            <strong>Нууцлалын горим</strong>
+            <small>Diary-гийн жагсаалтад гарчиг, бичвэрийг нуух.</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" name="private_mode" {{ 'checked' if privacy.get('private_mode') }}>
+            <i></i>
+          </span>
+        </label>
+        <label class="switch-row">
+          <span class="switch-copy">
+            <strong>Чатны түүхийг 7 хоногийн дараа устгах</strong>
+            <small>LET IT OUT-ийн хуучин мессежүүд автоматаар устана.</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" name="auto_clear_chat" {{ 'checked' if privacy.get('auto_clear_chat') }}>
+            <i></i>
+          </span>
+        </label>
+        <button class="btn btn-primary btn-sm" type="submit">Хадгалах</button>
+      </form>
+    </section>
+
+    <section class="card settings-card">
+      <h2>Өгөгдөл</h2>
+      <div class="data-stats">
+        <div><strong>{{ counts.diaries }}</strong><span>Diary</span></div>
+        <div><strong>{{ counts.moods }}</strong><span>Mood</span></div>
+        <div><strong>{{ counts.chat }}</strong><span>Чат</span></div>
+        <div><strong>{{ counts.items }}</strong><span>Эд зүйл</span></div>
+      </div>
+      <div class="button-row">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('export_data') }}">Өгөгдөл татах (JSON)</a>
+        <button class="btn btn-danger-ghost btn-sm" type="button" id="deleteDiaries">Бүх diary устгах</button>
+      </div>
+      <p class="muted small">Диary устгахад mood түүх болон зоос хэвээр үлдэнэ.</p>
+    </section>
+
+    <section class="card settings-card danger-zone">
+      <h2>Бүртгэл устгах</h2>
+      <p class="muted">
+        Бүртгэл, diary, mood, чат, зоос, баатар, өрөө — бүгд бүрмөсөн устана. Энэ үйлдлийг буцаах боломжгүй.
+      </p>
+      <form id="deleteAccountForm" class="stack-form">
+        <label class="field">
+          <span>Баталгаажуулах нууц үг</span>
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn btn-danger btn-sm" type="submit">Бүртгэлээ устгах</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+<input type="hidden" id="deleteAllEndpoint" value="{{ url_for('delete_all_diaries') }}">
+{% endblock %}
