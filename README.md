@@ -206,3 +206,4 @@ instance/moodie.db      Локал SQLite (gitignored)
 ---
 
 **MOODIE WORLD** — сэтгэлээ бичих, ойлгох, хамтдаа өсөх жижигхэн ертөнц.
+# moodie-world
